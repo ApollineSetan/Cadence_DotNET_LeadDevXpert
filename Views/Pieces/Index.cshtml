@@ -1,0 +1,95 @@
+@model IEnumerable<MusicoSaaS.Models.Piece>
+
+@{
+    ViewData["Title"] = "Ma pratique musicale";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>🎵 Mes pratiques</h2>
+    <a asp-action="Create" class="btn btn-primary">Ajouter une pratique</a>
+</div>
+
+@if (!ViewBag.IsPremium)
+{
+    <div class="alert alert-info">Plan Gratuit - jusqu'à 5 pratiques. <a href="#">Passer en Premium</a> (fonctionnalité de démo).</div>
+}
+
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-4" style="max-width: 500px;">
+    <div class="col-6">
+        <label for="typeFilter" class="form-label small text-muted mb-1">Type</label>
+        <select name="type" id="typeFilter" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">Tout</option>
+            @foreach (MusicoSaaS.Models.PieceType t in Enum.GetValues(typeof(MusicoSaaS.Models.PieceType)))
+            {
+                if ((MusicoSaaS.Models.PieceType?)ViewBag.SelectedType == t)
+                {
+                    <option value="@t" selected>@t.GetDisplayName()</option>
+                }
+                else
+                {
+                    <option value="@t">@t.GetDisplayName()</option>
+                }
+            }
+        </select>
+    </div>
+
+    <div class="col-6">
+        <label for="instrumentFilter" class="form-label small text-muted mb-1">Instrument</label>
+        <select name="instrument" id="instrumentFilter" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">Tout</option>
+            @foreach (MusicoSaaS.Models.Instrument i in Enum.GetValues(typeof(MusicoSaaS.Models.Instrument)))
+            {
+                if ((MusicoSaaS.Models.Instrument?)ViewBag.SelectedInstrument == i)
+                {
+                    <option value="@i" selected>@i.GetDisplayName()</option>
+                }
+                else
+                {
+                    <option value="@i">@i.GetDisplayName()</option>
+                }
+            }
+        </select>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Aucun morceau pour l'instant. Ajoute ton premier morceau, gamme ou improvisation !</p>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Titre</th>
+                <th>Instrument</th>
+                <th>Type</th>
+                <th>Tonalité</th>
+                <th>Statut</th>
+                <th>Tempo cible</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.Title</td>
+                <td>@p.Instrument.GetDisplayName()</td>
+                <td>@p.Type.GetDisplayName()</td>
+                <td>@(p.Tonalite ?? "—")</td>
+                <td>
+                    <span class="badge bg-@(p.Status == MusicoSaaS.Models.PieceStatus.Maitrise ? "success" : p.Status == MusicoSaaS.Models.PieceStatus.EnCours ? "warning" : "secondary")">
+                        @p.Status.GetDisplayName()
+                    </span>
+                </td>
+                <td>@(p.TargetTempo?.ToString() ?? "—")</td>
+                <td class="text-end">
+                    <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary">Éditer</a>
+                    <a asp-action="Delete" asp-route-id="@p.Id" class="btn btn-sm btn-outline-danger">Suppr.</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,13 @@
+# Build
+bin/
+obj/
+
+# Base de données locale
+*.db
+*.db-shm
+*.db-wal
+
+# Fichiers Visual Studio
+.vs/
+*.user
+*.suo

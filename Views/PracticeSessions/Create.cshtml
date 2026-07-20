@@ -1,0 +1,56 @@
+@model MusicoSaaS.Models.PracticeSession
+@{
+    ViewData["Title"] = "Ajouter une session";
+}
+
+<a asp-action="Index" asp-controller="Dashboard" class="back-link">← Retour au dashboard</a>
+
+<div class="form-page-header">
+    <div class="icon-badge">🎧</div>
+    <div>
+        <h1 class="mb-0">Nouvelle session</h1>
+        <p class="text-muted mb-0">Enregistre ce que tu viens de travailler.</p>
+    </div>
+</div>
+
+<div class="card form-card p-4 p-md-5">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <form asp-action="Create">
+        <div class="mb-3">
+            <label asp-for="PieceId" class="form-label"></label>
+            <select asp-for="PieceId" asp-items="ViewBag.Pieces" class="form-select"></select>
+        </div>
+
+        <div class="field-grid mb-3">
+            <div>
+                <label asp-for="Date" class="form-label"></label>
+                <input asp-for="Date" class="form-control" />
+            </div>
+            <div>
+                <label asp-for="DurationMinutes" class="form-label"></label>
+                <input asp-for="DurationMinutes" class="form-control" placeholder="Ex: 30" />
+                <span asp-validation-for="DurationMinutes" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="TempoReached" class="form-label"></label>
+            <input asp-for="TempoReached" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="DifficultyFelt" class="form-label"></label>
+            <input asp-for="DifficultyFelt" type="range" min="1" max="5" class="form-range" />
+            <div class="d-flex justify-content-between small text-muted">
+                <span>Facile</span>
+                <span>Difficile</span>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <a asp-action="Index" asp-controller="Dashboard" class="btn btn-link">Annuler</a>
+        </div>
+    </form>
+</div>

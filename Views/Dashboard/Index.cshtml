@@ -1,0 +1,217 @@
+@model MusicoSaaS.ViewModels.DashboardViewModel
+@using MusicoSaaS.Models
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">📊 Ma progression</h2>
+    <a asp-controller="PracticeSessions" asp-action="Create" class="btn btn-primary">Ajouter une session</a>
+</div>
+
+<div class="row my-4 g-3">
+    <div class="col-md-3">
+        <div class="card text-center p-3 h-100 d-flex flex-column justify-content-center">
+            <div class="fs-3">🔥 @Model.CurrentStreak</div>
+            <div class="text-muted">jours d'affilée <span class="d-block small">série en cours</span></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center p-3 h-100 d-flex flex-column justify-content-center">
+            <div class="fs-3">🏆 @Model.LongestStreak</div>
+            <div class="text-muted">record de série <span class="d-block small">meilleure série jamais faite</span></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center p-3 h-100 d-flex flex-column justify-content-center">
+            <div class="fs-3">⏱️ @(Model.TotalMinutes / 60)h@((Model.TotalMinutes % 60).ToString("00"))</div>
+            <div class="text-muted">temps total</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center p-3 h-100 d-flex flex-column justify-content-center">
+            <div class="fs-6">🎯 @(Model.MostPracticedPiece?.Title ?? "—")</div>
+            <div class="text-muted">le plus pratiqué</div>
+        </div>
+    </div>
+</div>
+
+<h4 class="mb-2">Historique de pratique</h4>
+<p class="text-muted small">Chaque case représente <strong>un jour</strong>. Survole une case pour voir ce qui a été pratiqué ce jour-là.</p>
+
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-5" style="max-width: 700px;">
+    <input type="hidden" name="year" value="@Model.Year" />
+
+    <div class="col-4">
+        <label for="typeFilter" class="form-label small text-muted mb-1">Type</label>
+        <select name="type" id="typeFilter" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">Tout</option>
+            @foreach (PieceType t in Enum.GetValues(typeof(PieceType)))
+            {
+                if (Model.SelectedType == t)
+                {
+                    <option value="@t" selected>@t.GetDisplayName()</option>
+                }
+                else
+                {
+                    <option value="@t">@t.GetDisplayName()</option>
+                }
+            }
+        </select>
+    </div>
+
+    <div class="col-4">
+        <label for="instrumentFilter" class="form-label small text-muted mb-1">Instrument</label>
+        <select name="instrument" id="instrumentFilter" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">Tout</option>
+            @foreach (Instrument i in Enum.GetValues(typeof(Instrument)))
+            {
+                if (Model.SelectedInstrument == i)
+                {
+                    <option value="@i" selected>@i.GetDisplayName()</option>
+                }
+                else
+                {
+                    <option value="@i">@i.GetDisplayName()</option>
+                }
+            }
+        </select>
+    </div>
+
+    <div class="col-4">
+        <label for="pieceFilter" class="form-label small text-muted mb-1">Morceau</label>
+        <select name="pieceId" id="pieceFilter" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">Tout</option>
+            @foreach (var piece in Model.UserPieces)
+            {
+                if (Model.SelectedPieceId == piece.Id)
+                {
+                    <option value="@piece.Id" selected>@piece.Title</option>
+                }
+                else
+                {
+                    <option value="@piece.Id">@piece.Title</option>
+                }
+            }
+        </select>
+    </div>
+</form>
+
+<div class="d-flex align-items-center gap-3 mb-2">
+    <a asp-action="Index" asp-route-year="@(Model.Year - 1)" asp-route-pieceId="@Model.SelectedPieceId" asp-route-instrument="@Model.SelectedInstrument" asp-route-type="@Model.SelectedType" class="btn btn-sm btn-outline-secondary">← @(Model.Year - 1)</a>
+    <span class="fw-bold">@Model.Year</span>
+    @if (Model.Year < DateTime.Today.Year)
+    {
+        <a asp-action="Index" asp-route-year="@(Model.Year + 1)" asp-route-pieceId="@Model.SelectedPieceId" asp-route-instrument="@Model.SelectedInstrument" asp-route-type="@Model.SelectedType" class="btn btn-sm btn-outline-secondary">@(Model.Year + 1) →</a>
+    }
+    else
+    {
+        <span class="btn btn-sm btn-outline-secondary disabled">@(Model.Year + 1) →</span>
+    }
+</div>
+
+@{
+    var days = Model.DailyMinutes.OrderBy(d => d.Key).ToList();
+}
+
+@if (days.Any())
+{
+    var firstDay = days.First().Key;
+    var offset = (int)firstDay.DayOfWeek == 0 ? 6 : (int)firstDay.DayOfWeek - 1;
+
+    var totalCells = offset + days.Count;
+    var totalColumns = (int)Math.Ceiling(totalCells / 7.0);
+
+    var monthLabels = new List<(int ColumnIndex, string Label)>();
+    string? lastMonth = null;
+    int dayCounter = 0;
+
+    foreach (var (date, _) in days)
+    {
+        int columnIndex = (offset + dayCounter) / 7;
+        var monthName = date.ToDateTime(TimeOnly.MinValue).ToString("MMM", new System.Globalization.CultureInfo("fr-FR"));
+        if (monthName != lastMonth)
+        {
+            monthLabels.Add((columnIndex, monthName));
+            lastMonth = monthName;
+        }
+        dayCounter++;
+    }
+
+    <div class="contribution-wrapper">
+        <div class="contribution-months" style="grid-template-columns: repeat(@totalColumns, 14px);">
+            @foreach (var (columnIndex, label) in monthLabels)
+            {
+                <span class="month-label" style="grid-column: @(columnIndex + 1);">@label</span>
+            }
+        </div>
+
+        <div class="contribution-graph" style="grid-template-columns: repeat(@totalColumns, 14px);">
+            @for (int i = 0; i < offset; i++)
+            {
+                <div class="day empty"></div>
+            }
+            @foreach (var (date, minutes) in days)
+            {
+                var level = minutes switch
+                {
+                    0 => 0,
+                    <= 15 => 1,
+                    <= 30 => 2,
+                    <= 60 => 3,
+                    _ => 4
+                };
+
+                string tooltip;
+                if (Model.DailyDetails.TryGetValue(date, out var sessionsForDay) && sessionsForDay.Any())
+                {
+                    var details = string.Join("<br>", sessionsForDay.Select(s =>
+                    {
+                        var difficultyLabel = s.Difficulty switch
+                        {
+                            1 => "Très facile",
+                            2 => "Facile",
+                            3 => "Modéré",
+                            4 => "Difficile",
+                            5 => "Très difficile",
+                            _ => "—"
+                        };
+                        return $"• {s.PieceTitle} — {s.Minutes} min <span style=\"opacity:0.75\">(Ressenti : {difficultyLabel})</span>";
+                    }));
+                    tooltip = $"<strong>{date:dd/MM/yyyy}</strong><br>{details}";
+                }
+                else
+                {
+                    tooltip = $"<strong>{date:dd/MM/yyyy}</strong><br>Aucune pratique";
+                }
+
+                <div class="day level-@level"
+                     data-bs-toggle="tooltip"
+                     data-bs-html="true"
+                     data-bs-placement="top"
+                     title="@tooltip"></div>
+            }
+        </div>
+    </div>
+
+    @* <div class="d-flex align-items-center gap-2 mt-2 small text-muted">
+        <span>Moins</span>
+        <div class="day level-0"></div>
+        <div class="day level-1"></div>
+        <div class="day level-2"></div>
+        <div class="day level-3"></div>
+        <div class="day level-4"></div>
+        <span>Plus</span>
+    </div> *@
+}
+else
+{
+    <p class="text-muted">Aucune session enregistrée pour @Model.Year avec ces filtres.</p>
+}
+
+<div class="mb-4"></div>
+
+@section Scripts {
+    <script src="~/js/dashboard.js"></script>
+}

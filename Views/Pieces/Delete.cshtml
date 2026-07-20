@@ -1,0 +1,31 @@
+@model MusicoSaaS.Models.Piece
+@{
+    ViewData["Title"] = "Supprimer";
+}
+
+<a asp-action="Index" class="back-link">← Retour au répertoire</a>
+
+<div class="form-page-header danger">
+    <div class="icon-badge">🗑️</div>
+    <div>
+        <h1 class="mb-0">Supprimer « @Model.Title » ?</h1>
+        <p class="text-danger mb-0">Toutes les sessions de pratique associées seront aussi supprimées.</p>
+    </div>
+</div>
+
+<div class="card form-card danger p-4 p-md-5">
+    <dl class="row mb-0">
+        <dt class="col-sm-3">Instrument</dt>
+        <dd class="col-sm-9">@Model.Instrument</dd>
+        <dt class="col-sm-3">Type</dt>
+        <dd class="col-sm-9">@Model.Type</dd>
+    </dl>
+
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="Id" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">Confirmer la suppression</button>
+            <a asp-action="Index" class="btn btn-link">Annuler</a>
+        </div>
+    </form>
+</div>

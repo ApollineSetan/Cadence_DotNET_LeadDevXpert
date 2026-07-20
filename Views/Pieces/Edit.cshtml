@@ -1,0 +1,67 @@
+@model MusicoSaaS.Models.Piece
+@{
+    ViewData["Title"] = "Modifier";
+}
+
+<a asp-action="Index" class="back-link">← Retour au répertoire</a>
+
+<div class="form-page-header">
+    <div class="icon-badge">✏️</div>
+    <div>
+        <h1 class="mb-0">Modifier « @Model.Title »</h1>
+    </div>
+</div>
+
+<div class="card form-card p-4 p-md-5">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <form asp-action="Edit">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="field-grid mb-3">
+            <div>
+                <label asp-for="Type" class="form-label"></label>
+                <select asp-for="Type" id="typeSelect" class="form-select"
+                        asp-items="Html.GetEnumSelectList<MusicoSaaS.Models.PieceType>()"></select>
+            </div>
+            <div>
+                <label asp-for="Instrument" class="form-label"></label>
+                <select asp-for="Instrument" class="form-select"
+                        asp-items="Html.GetEnumSelectList<MusicoSaaS.Models.Instrument>()"></select>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="field-grid mb-3">
+            <div>
+                <label asp-for="Tonalite" class="form-label"></label>
+                <input asp-for="Tonalite" class="form-control" />
+            </div>
+            <div>
+                <label asp-for="Status" class="form-label"></label>
+                <select asp-for="Status" class="form-select"
+                        asp-items="Html.GetEnumSelectList<MusicoSaaS.Models.PieceStatus>()"></select>
+            </div>
+        </div>
+
+        <div class="mb-3" id="tempoField">
+            <label asp-for="TargetTempo" class="form-label"></label>
+            <input asp-for="TargetTempo" class="form-control" />
+            <span asp-validation-for="TargetTempo" class="text-danger"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <a asp-action="Index" class="btn btn-link">Annuler</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="~/js/piece-form.js"></script>
+}
